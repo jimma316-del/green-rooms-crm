@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { SettingsActions } from '@/components/settings/SettingsActions'
 import { InviteSiteUser } from '@/components/settings/InviteSiteUser'
 import { TeamMembers } from '@/components/settings/TeamMembers'
+import { NotificationEmail } from '@/components/settings/NotificationEmail'
 import { createAdminClient } from '@/lib/supabase/admin'
 
 export default async function SettingsPage() {
@@ -23,11 +24,13 @@ export default async function SettingsPage() {
 
       <div className="bg-white rounded-xl border border-gray-100 p-6">
         <h2 className="text-sm font-semibold text-gray-700 mb-4">Your Account</h2>
-        <div className="space-y-3 text-sm text-gray-700">
+        <div className="space-y-3 text-sm text-gray-700 mb-5">
           <div><span className="text-gray-400">Name: </span>{profile?.full_name}</div>
           <div><span className="text-gray-400">Email: </span>{user?.email}</div>
           <div><span className="text-gray-400">Role: </span><span className="capitalize">{profile?.role}</span></div>
         </div>
+        <h3 className="text-xs font-semibold text-gray-600 mb-2">Secondary notification email</h3>
+        <NotificationEmail current={(profile as { notification_email?: string | null } | null)?.notification_email ?? null} />
       </div>
 
       <div className="bg-white rounded-xl border border-gray-100 p-6 mt-4">

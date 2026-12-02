@@ -117,9 +117,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     }
   }
 
-  // Notify all admin + management users
-  const { data: notifyUsers } = await admin.from('users').select('email, role').in('role', ['admin', 'management'])
-  const allEmails = (notifyUsers ?? []).map((u: { email: string }) => u.email).filter(Boolean) as string[]
+  // Notify all admin + management users (primary + secondary notification email)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data: notifyUsers } = await (admin as any).from('users').select('email, notification_email, role').in('role', ['admin', 'management'])
+  const allEmails = Array.from(new Set(
+    ((notifyUsers ?? []) as Array<{ email: string; notification_email?: string | null }>).flatMap(u =>
+      [u.email, u.notification_email].filter(Boolean) as string[]
+    )
+  ))
 
   const updaterName = profile?.full_name ?? 'A team member'
   const location = [lead.address, lead.postcode].filter(Boolean).join(', ')
