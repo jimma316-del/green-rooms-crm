@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { Calendar, ExternalLink } from 'lucide-react'
-import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
 
@@ -19,8 +18,6 @@ interface Lead {
   job_date: string | null
   job_end_date: string | null
 }
-
-const PRE_VISIT_STAGES = ['new_lead', 'showroom_meeting', 'quoting', 'quote_sent', 'followup', 'in_conversation']
 
 function toCalendarDate(iso: string) {
   // Format: YYYYMMDDTHHmmss / YYYYMMDD
@@ -68,7 +65,6 @@ function jobCalendarUrl(lead: Lead, startDate: string, endDate: string) {
 }
 
 export function LeadDates({ lead }: { lead: Lead }) {
-  const supabase = createClient()
   const router = useRouter()
 
   const toLocalInput = (iso: string | null) => {
@@ -85,60 +81,24 @@ export function LeadDates({ lead }: { lead: Lead }) {
 
   async function save(field: 'site_visit_date' | 'job_date', value: string) {
     setSaving(field === 'site_visit_date' ? 'site' : 'job')
-    const shouldAdvanceStage =
-      field === 'site_visit_date' && value && PRE_VISIT_STAGES.includes(lead.stage)
 
-    const update = field === 'site_visit_date'
-      ? {
-          site_visit_date: value ? new Date(value).toISOString() : null,
-          ...(shouldAdvanceStage ? { stage: 'site_survey_booked', pipeline: 'sales' } : {}),
-        }
-      : { job_date: jobDate || null, job_end_date: jobEndDate || null }
-    const { error } = await supabase
-      .from('leads')
-      .update(update)
-      .eq('id', lead.id)
-    if (error) {
+    const body = field === 'site_visit_date'
+      ? { field, site_visit_date: value || null }
+      : { field, job_date: jobDate || null, job_end_date: jobEndDate || null }
+
+    const res = await fetch(`/api/leads/${lead.id}/dates`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+
+    if (!res.ok) {
       toast.error('Failed to save date')
       setSaving(null)
       return
     }
 
-    // Auto-create a quote task when a site visit date is set
-    if (field === 'site_visit_date' && value) {
-      const { data: { user } } = await supabase.auth.getUser()
-      const taskTitle = `${lead.name} Site Visit`
-      // Only create if no incomplete task with this exact title exists
-      const { data: existing } = await supabase
-        .from('tasks')
-        .select('id')
-        .eq('lead_id', lead.id)
-        .eq('title', taskTitle)
-        .is('completed_at', null)
-        .limit(1)
-
-      if (!existing?.length) {
-        await supabase.from('tasks').insert({
-          lead_id: lead.id,
-          created_by: user!.id,
-          assigned_to: user!.id,
-          title: taskTitle,
-          type: 'in_person_meeting',
-          priority: 'high',
-          due_date: new Date(value).toISOString(),
-        })
-        toast.success('Date saved — site visit task created')
-      } else {
-        // Update the existing task's due date to match the new visit date
-        await supabase.from('tasks')
-          .update({ due_date: new Date(value).toISOString() })
-          .eq('id', existing[0].id)
-        toast.success('Date saved — site visit task updated')
-      }
-    } else {
-      toast.success('Date saved')
-    }
-
+    toast.success(field === 'site_visit_date' && value ? 'Date saved — office notified' : 'Date saved')
     router.refresh()
     setSaving(null)
   }
