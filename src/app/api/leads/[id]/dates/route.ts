@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { sendEmail, TEAM_EMAIL } from '@/lib/email'
+import { sendEmail } from '@/lib/email'
 
 function calendarUrl(opts: {
   title: string; start: string; end: string; location: string; details: string
@@ -78,7 +78,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     }
   }
 
-  // Email notification — only when changed by non-admin so the office knows
+  // Email all admin users
+  const { data: adminUsers } = await admin.from('users').select('email').eq('role', 'admin')
+  const adminEmails = (adminUsers ?? []).map((u: { email: string }) => u.email).filter(Boolean)
+
   const updaterName = profile?.full_name ?? 'A team member'
   const location = [lead.address, lead.postcode].filter(Boolean).join(', ')
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://green-rooms-crm.vercel.app'
@@ -100,8 +103,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       details: [lead.mobile, location, leadUrl].filter(Boolean).join(' | '),
     })
     const displayDate = visitDate.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-    await sendEmail({
-      to: TEAM_EMAIL,
+    await Promise.all(adminEmails.map(email => sendEmail({
+      to: email,
       subject: `Site visit booked — ${lead.name} — ${displayDate}`,
       html: `
         <p>${updaterName} has set a site visit for <strong>${lead.name}</strong>.</p>
@@ -113,7 +116,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
           <a href="${leadUrl}" style="display:inline-block;background:#f3f4f6;color:#374151;padding:10px 20px;border-radius:6px;text-decoration:none;font-weight:600;">View Lead →</a>
         </p>
       `,
-    })
+    })))
   } else if (body.field === 'job_date' && body.job_date) {
     const pad = (n: number) => String(n).padStart(2, '0')
     const fmt = (d: Date) => `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`
@@ -131,8 +134,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const displayEnd = body.job_end_date
       ? new Date(body.job_end_date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
       : null
-    await sendEmail({
-      to: TEAM_EMAIL,
+    await Promise.all(adminEmails.map(email => sendEmail({
+      to: email,
       subject: `Job dates set — ${lead.name} — ${displayStart}`,
       html: `
         <p>${updaterName} has set job dates for <strong>${lead.name}</strong>.</p>
@@ -145,7 +148,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
           <a href="${leadUrl}" style="display:inline-block;background:#f3f4f6;color:#374151;padding:10px 20px;border-radius:6px;text-decoration:none;font-weight:600;">View Lead →</a>
         </p>
       `,
-    })
+    })))
   }
 
   return NextResponse.json({ ok: true, stageChanged: !!update.stage })
