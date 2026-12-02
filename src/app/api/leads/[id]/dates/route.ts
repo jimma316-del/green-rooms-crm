@@ -135,7 +135,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const displayEnd = body.job_end_date
       ? new Date(body.job_end_date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
       : null
-    await Promise.all(adminEmails.map(email => sendEmail({
+    await Promise.all([...adminEmails, ...managementEmails].map(email => sendEmail({
       to: email,
       subject: `Job dates set — ${lead.name} — ${displayStart}`,
       html: `
