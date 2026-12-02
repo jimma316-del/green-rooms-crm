@@ -3,14 +3,54 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { sendEmail } from '@/lib/email'
 
+const pad = (n: number) => String(n).padStart(2, '0')
+
+function fmtUtc(d: Date) {
+  return `${d.getUTCFullYear()}${pad(d.getUTCMonth()+1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`
+}
+
+function fmtDate(d: Date) {
+  return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`
+}
+
+function icsEscape(s: string) {
+  return s.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\n/g, '\\n')
+}
+
+function buildIcs(opts: {
+  uid: string
+  summary: string
+  location: string
+  description: string
+  dtstart: string   // already formatted
+  dtend: string
+  allDay: boolean
+  dtstamp: string
+}) {
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//The Green Rooms//CRM//EN',
+    'METHOD:REQUEST',
+    'BEGIN:VEVENT',
+    `UID:${opts.uid}`,
+    `DTSTAMP:${opts.dtstamp}`,
+    opts.allDay ? `DTSTART;VALUE=DATE:${opts.dtstart}` : `DTSTART:${opts.dtstart}`,
+    opts.allDay ? `DTEND;VALUE=DATE:${opts.dtend}` : `DTEND:${opts.dtend}`,
+    `SUMMARY:${icsEscape(opts.summary)}`,
+    opts.location ? `LOCATION:${icsEscape(opts.location)}` : null,
+    opts.description ? `DESCRIPTION:${icsEscape(opts.description)}` : null,
+    `ORGANIZER;CN=The Green Rooms:mailto:info@thegreenrooms.com`,
+    'STATUS:CONFIRMED',
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].filter(Boolean).join('\r\n')
+  return Buffer.from(lines, 'utf8')
+}
+
 function calendarUrl(opts: {
   title: string; start: string; end: string; location: string; details: string
 }) {
-  const pad = (n: number) => String(n).padStart(2, '0')
-  const fmt = (d: Date, time: boolean) =>
-    time
-      ? `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`
-      : `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`
   const params = new URLSearchParams({
     action: 'TEMPLATE',
     text: opts.title,
@@ -37,7 +77,6 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     job_end_date?: string | null
   }
 
-  // Fetch lead for name/address
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data: lead } = await (admin as any).from('leads')
     .select('id, name, address, postcode, mobile, stage, pipeline')
@@ -46,7 +85,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   const PRE_VISIT_STAGES = ['new_lead', 'showroom_meeting', 'quoting', 'quote_sent', 'followup', 'in_conversation']
 
-  let update: Record<string, unknown> = {}
+  const update: Record<string, unknown> = {}
   if (body.field === 'site_visit_date') {
     update.site_visit_date = body.site_visit_date ? new Date(body.site_visit_date).toISOString() : null
     if (body.site_visit_date && PRE_VISIT_STAGES.includes(lead.stage)) {
@@ -78,33 +117,41 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     }
   }
 
-  // Email all admin + management users
+  // Notify all admin + management users
   const { data: notifyUsers } = await admin.from('users').select('email, role').in('role', ['admin', 'management'])
-  const adminEmails = (notifyUsers ?? []).filter((u: { role: string }) => u.role === 'admin').map((u: { email: string }) => u.email).filter(Boolean)
-  const managementEmails = (notifyUsers ?? []).filter((u: { role: string }) => u.role === 'management').map((u: { email: string }) => u.email).filter(Boolean)
+  const allEmails = (notifyUsers ?? []).map((u: { email: string }) => u.email).filter(Boolean) as string[]
 
   const updaterName = profile?.full_name ?? 'A team member'
   const location = [lead.address, lead.postcode].filter(Boolean).join(', ')
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://green-rooms-crm.vercel.app'
   const leadUrl = `${siteUrl}/leads/${id}`
+  const now = new Date()
+  const dtstamp = fmtUtc(now)
 
   if (body.field === 'site_visit_date' && body.site_visit_date) {
     const visitDate = new Date(body.site_visit_date)
     const endDate = new Date(visitDate.getTime() + 60 * 60 * 1000)
-    const pad = (n: number) => String(n).padStart(2, '0')
-    const fmt = (d: Date, time: boolean) =>
-      time
-        ? `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`
-        : `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`
+    const dtstart = fmtUtc(visitDate)
+    const dtend = fmtUtc(endDate)
     const calLink = calendarUrl({
       title: `${lead.name} – Site Visit`,
-      start: fmt(visitDate, true),
-      end: fmt(endDate, true),
+      start: dtstart,
+      end: dtend,
       location,
       details: [lead.mobile, location, leadUrl].filter(Boolean).join(' | '),
     })
     const displayDate = visitDate.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-    await Promise.all([...adminEmails, ...managementEmails].map(email => sendEmail({
+    const ics = buildIcs({
+      uid: `green-rooms-sv-${id}@thegreenrooms.com`,
+      summary: `${lead.name} – Site Visit`,
+      location,
+      description: [lead.mobile, leadUrl].filter(Boolean).join(' | '),
+      dtstart,
+      dtend,
+      allDay: false,
+      dtstamp,
+    })
+    await Promise.all(allEmails.map(email => sendEmail({
       to: email,
       subject: `Site visit booked — ${lead.name} — ${displayDate}`,
       html: `
@@ -117,17 +164,18 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
           <a href="${leadUrl}" style="display:inline-block;background:#f3f4f6;color:#374151;padding:10px 20px;border-radius:6px;text-decoration:none;font-weight:600;">View Lead →</a>
         </p>
       `,
+      attachments: [{ filename: 'site-visit.ics', content: ics }],
     })))
   } else if (body.field === 'job_date' && body.job_date) {
-    const pad = (n: number) => String(n).padStart(2, '0')
-    const fmt = (d: Date) => `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`
     const startD = new Date(body.job_date + 'T00:00:00')
-    const endD = body.job_end_date ? new Date(body.job_end_date + 'T00:00:00') : startD
-    endD.setDate(endD.getDate() + 1) // Google Calendar end is exclusive
+    const endD = body.job_end_date ? new Date(body.job_end_date + 'T00:00:00') : new Date(startD)
+    endD.setDate(endD.getDate() + 1) // ICS/Google all-day end is exclusive
+    const dtstart = fmtDate(startD)
+    const dtend = fmtDate(endD)
     const calLink = calendarUrl({
       title: `${lead.name} – Job`,
-      start: fmt(startD),
-      end: fmt(endD),
+      start: dtstart,
+      end: dtend,
       location,
       details: [lead.mobile, location, leadUrl].filter(Boolean).join(' | '),
     })
@@ -135,7 +183,17 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const displayEnd = body.job_end_date
       ? new Date(body.job_end_date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
       : null
-    await Promise.all([...adminEmails, ...managementEmails].map(email => sendEmail({
+    const ics = buildIcs({
+      uid: `green-rooms-job-${id}@thegreenrooms.com`,
+      summary: `${lead.name} – Job`,
+      location,
+      description: [lead.mobile, leadUrl].filter(Boolean).join(' | '),
+      dtstart,
+      dtend,
+      allDay: true,
+      dtstamp,
+    })
+    await Promise.all(allEmails.map(email => sendEmail({
       to: email,
       subject: `Job dates set — ${lead.name} — ${displayStart}`,
       html: `
@@ -149,6 +207,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
           <a href="${leadUrl}" style="display:inline-block;background:#f3f4f6;color:#374151;padding:10px 20px;border-radius:6px;text-decoration:none;font-weight:600;">View Lead →</a>
         </p>
       `,
+      attachments: [{ filename: 'job-dates.ics', content: ics }],
     })))
   }
 
