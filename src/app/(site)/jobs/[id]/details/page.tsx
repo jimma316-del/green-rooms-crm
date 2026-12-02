@@ -30,7 +30,7 @@ export default async function JobDetailsPage({ params }: Props) {
   const [{ data: lead }, { data: profile }] = await Promise.all([
     supabase
       .from('leads')
-      .select('id, name, address, address_line_2, city, postcode, job_files, delivery_info, xero_quote_url')
+      .select('id, name, address, address_line_2, city, postcode, mobile, job_files, delivery_info, xero_quote_url, job_date, job_end_date')
       .eq('id', id)
       .single(),
     supabase
@@ -59,10 +59,13 @@ export default async function JobDetailsPage({ params }: Props) {
       leadId={lead.id}
       name={lead.name}
       address={address}
+      mobile={lead.mobile ?? null}
       canUpload={canUpload}
       jobFiles={(lead.job_files ?? {}) as Partial<Record<Category, FileEntry[]>>}
       deliveryInfo={(lead.delivery_info ?? {}) as DeliveryInfo}
       jobSpecUrl={lead.xero_quote_url ?? null}
+      jobDate={lead.job_date ?? null}
+      jobEndDate={lead.job_end_date ?? null}
       payment1Amount={paymentData?.payment_1_amount ?? null}
       payment1Due={paymentData?.payment_1_due ?? null}
       payment2Amount={paymentData?.payment_2_amount ?? null}
