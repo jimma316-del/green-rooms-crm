@@ -78,9 +78,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     }
   }
 
-  // Email all admin users
-  const { data: adminUsers } = await admin.from('users').select('email').eq('role', 'admin')
-  const adminEmails = (adminUsers ?? []).map((u: { email: string }) => u.email).filter(Boolean)
+  // Email all admin + management users
+  const { data: notifyUsers } = await admin.from('users').select('email, role').in('role', ['admin', 'management'])
+  const adminEmails = (notifyUsers ?? []).filter((u: { role: string }) => u.role === 'admin').map((u: { email: string }) => u.email).filter(Boolean)
+  const managementEmails = (notifyUsers ?? []).filter((u: { role: string }) => u.role === 'management').map((u: { email: string }) => u.email).filter(Boolean)
 
   const updaterName = profile?.full_name ?? 'A team member'
   const location = [lead.address, lead.postcode].filter(Boolean).join(', ')
@@ -103,7 +104,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       details: [lead.mobile, location, leadUrl].filter(Boolean).join(' | '),
     })
     const displayDate = visitDate.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-    await Promise.all(adminEmails.map(email => sendEmail({
+    await Promise.all([...adminEmails, ...managementEmails].map(email => sendEmail({
       to: email,
       subject: `Site visit booked — ${lead.name} — ${displayDate}`,
       html: `
