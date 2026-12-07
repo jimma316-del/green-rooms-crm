@@ -57,6 +57,7 @@ export async function GET(req: NextRequest) {
     .not('calculator_data', 'is', null)
     .not('mobile', 'is', null)
     .is('sms_sent_at', null)
+    .is('site_visit_date', null)
     .lte('created_at', cutoff)
     .neq('pipeline', 'lost')
     .neq('stage', 'out_of_area')
