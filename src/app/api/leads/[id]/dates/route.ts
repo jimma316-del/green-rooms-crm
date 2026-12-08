@@ -173,6 +173,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       })
       return sendEmail({
         to: email,
+        from: `The Green Rooms <info@thegreenrooms.com>`,
         subject: `Site visit booked — ${lead.name} — ${displayDate}`,
         html: `
           <p>${updaterName} has set a site visit for <strong>${lead.name}</strong>.</p>
@@ -184,7 +185,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
             <a href="${leadUrl}" style="display:inline-block;background:#f3f4f6;color:#374151;padding:10px 20px;border-radius:6px;text-decoration:none;font-weight:600;">View Lead →</a>
           </p>
         `,
-        attachments: [{ filename: 'site-visit.ics', content: ics }],
+        attachments: [{ filename: 'site-visit.ics', content: ics, content_type: 'text/calendar; method=REQUEST; charset=UTF-8' }],
       })
     }))
   } else if (body.field === 'job_date' && body.job_date) {
@@ -219,6 +220,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       })
       return sendEmail({
         to: email,
+        from: `The Green Rooms <info@thegreenrooms.com>`,
         subject: `Job dates set — ${lead.name} — ${displayStart}`,
         html: `
           <p>${updaterName} has set job dates for <strong>${lead.name}</strong>.</p>
@@ -231,7 +233,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
             <a href="${leadUrl}" style="display:inline-block;background:#f3f4f6;color:#374151;padding:10px 20px;border-radius:6px;text-decoration:none;font-weight:600;">View Lead →</a>
           </p>
         `,
-        attachments: [{ filename: 'job-dates.ics', content: ics }],
+        attachments: [{ filename: 'job-dates.ics', content: ics, content_type: 'text/calendar; method=REQUEST; charset=UTF-8' }],
       })
     }))
   }
