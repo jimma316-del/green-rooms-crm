@@ -22,10 +22,12 @@ function buildIcs(opts: {
   summary: string
   location: string
   description: string
-  dtstart: string   // already formatted
+  dtstart: string
   dtend: string
   allDay: boolean
   dtstamp: string
+  attendeeEmail?: string
+  attendeeName?: string
 }) {
   const lines = [
     'BEGIN:VCALENDAR',
@@ -41,6 +43,9 @@ function buildIcs(opts: {
     opts.location ? `LOCATION:${icsEscape(opts.location)}` : null,
     opts.description ? `DESCRIPTION:${icsEscape(opts.description)}` : null,
     `ORGANIZER;CN=The Green Rooms:mailto:info@thegreenrooms.com`,
+    opts.attendeeEmail
+      ? `ATTENDEE;RSVP=TRUE;CN=${icsEscape(opts.attendeeName ?? opts.attendeeEmail)}:mailto:${opts.attendeeEmail}`
+      : null,
     'STATUS:CONFIRMED',
     'END:VEVENT',
     'END:VCALENDAR',
@@ -117,14 +122,21 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     }
   }
 
-  // Notify all admin + management users (primary + secondary notification email)
+  // Notify all admin + management users, personalised per recipient
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data: notifyUsers } = await (admin as any).from('users').select('email, notification_email, role').in('role', ['admin', 'management'])
-  const allEmails = Array.from(new Set(
-    ((notifyUsers ?? []) as Array<{ email: string; notification_email?: string | null }>).flatMap(u =>
-      [u.email, u.notification_email].filter(Boolean) as string[]
-    )
-  ))
+  const { data: notifyUsers } = await (admin as any).from('users').select('email, notification_email, full_name, role').in('role', ['admin', 'management'])
+
+  type NotifyUser = { email: string; notification_email?: string | null; full_name?: string | null; role: string }
+
+  // Build list of {email, name} — notification_email gets same name as the user's primary
+  const recipients: Array<{ email: string; name: string }> = []
+  for (const u of (notifyUsers ?? []) as NotifyUser[]) {
+    const name = u.full_name ?? u.email
+    if (u.email) recipients.push({ email: u.email, name })
+    if (u.notification_email && u.notification_email !== u.email) {
+      recipients.push({ email: u.notification_email, name })
+    }
+  }
 
   const updaterName = profile?.full_name ?? 'A team member'
   const location = [lead.address, lead.postcode].filter(Boolean).join(', ')
@@ -146,31 +158,35 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       details: [lead.mobile, location, leadUrl].filter(Boolean).join(' | '),
     })
     const displayDate = visitDate.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-    const ics = buildIcs({
-      uid: `green-rooms-sv-${id}@thegreenrooms.com`,
-      summary: `${lead.name} – Site Visit`,
-      location,
-      description: [lead.mobile, leadUrl].filter(Boolean).join(' | '),
-      dtstart,
-      dtend,
-      allDay: false,
-      dtstamp,
-    })
-    await Promise.all(allEmails.map(email => sendEmail({
-      to: email,
-      subject: `Site visit booked — ${lead.name} — ${displayDate}`,
-      html: `
-        <p>${updaterName} has set a site visit for <strong>${lead.name}</strong>.</p>
-        <p><strong>Date:</strong> ${displayDate}</p>
-        ${location ? `<p><strong>Address:</strong> ${location}</p>` : ''}
-        ${lead.mobile ? `<p><strong>Mobile:</strong> ${lead.mobile}</p>` : ''}
-        <p>
-          <a href="${calLink}" style="display:inline-block;background:#16a34a;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;font-weight:600;margin-right:8px;">📅 Add to Google Calendar</a>
-          <a href="${leadUrl}" style="display:inline-block;background:#f3f4f6;color:#374151;padding:10px 20px;border-radius:6px;text-decoration:none;font-weight:600;">View Lead →</a>
-        </p>
-      `,
-      attachments: [{ filename: 'site-visit.ics', content: ics }],
-    })))
+    await Promise.all(recipients.map(({ email, name }) => {
+      const ics = buildIcs({
+        uid: `green-rooms-sv-${id}@thegreenrooms.com`,
+        summary: `${lead.name} – Site Visit`,
+        location,
+        description: [lead.mobile, leadUrl].filter(Boolean).join(' | '),
+        dtstart,
+        dtend,
+        allDay: false,
+        dtstamp,
+        attendeeEmail: email,
+        attendeeName: name,
+      })
+      return sendEmail({
+        to: email,
+        subject: `Site visit booked — ${lead.name} — ${displayDate}`,
+        html: `
+          <p>${updaterName} has set a site visit for <strong>${lead.name}</strong>.</p>
+          <p><strong>Date:</strong> ${displayDate}</p>
+          ${location ? `<p><strong>Address:</strong> ${location}</p>` : ''}
+          ${lead.mobile ? `<p><strong>Mobile:</strong> ${lead.mobile}</p>` : ''}
+          <p>
+            <a href="${calLink}" style="display:inline-block;background:#16a34a;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;font-weight:600;margin-right:8px;">📅 Add to Google Calendar</a>
+            <a href="${leadUrl}" style="display:inline-block;background:#f3f4f6;color:#374151;padding:10px 20px;border-radius:6px;text-decoration:none;font-weight:600;">View Lead →</a>
+          </p>
+        `,
+        attachments: [{ filename: 'site-visit.ics', content: ics }],
+      })
+    }))
   } else if (body.field === 'job_date' && body.job_date) {
     const startD = new Date(body.job_date + 'T00:00:00')
     const endD = body.job_end_date ? new Date(body.job_end_date + 'T00:00:00') : new Date(startD)
@@ -188,32 +204,36 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const displayEnd = body.job_end_date
       ? new Date(body.job_end_date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
       : null
-    const ics = buildIcs({
-      uid: `green-rooms-job-${id}@thegreenrooms.com`,
-      summary: `${lead.name} – Job`,
-      location,
-      description: [lead.mobile, leadUrl].filter(Boolean).join(' | '),
-      dtstart,
-      dtend,
-      allDay: true,
-      dtstamp,
-    })
-    await Promise.all(allEmails.map(email => sendEmail({
-      to: email,
-      subject: `Job dates set — ${lead.name} — ${displayStart}`,
-      html: `
-        <p>${updaterName} has set job dates for <strong>${lead.name}</strong>.</p>
-        <p><strong>Start:</strong> ${displayStart}</p>
-        ${displayEnd ? `<p><strong>End:</strong> ${displayEnd}</p>` : ''}
-        ${location ? `<p><strong>Address:</strong> ${location}</p>` : ''}
-        ${lead.mobile ? `<p><strong>Mobile:</strong> ${lead.mobile}</p>` : ''}
-        <p>
-          <a href="${calLink}" style="display:inline-block;background:#16a34a;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;font-weight:600;margin-right:8px;">📅 Add to Google Calendar</a>
-          <a href="${leadUrl}" style="display:inline-block;background:#f3f4f6;color:#374151;padding:10px 20px;border-radius:6px;text-decoration:none;font-weight:600;">View Lead →</a>
-        </p>
-      `,
-      attachments: [{ filename: 'job-dates.ics', content: ics }],
-    })))
+    await Promise.all(recipients.map(({ email, name }) => {
+      const ics = buildIcs({
+        uid: `green-rooms-job-${id}@thegreenrooms.com`,
+        summary: `${lead.name} – Job`,
+        location,
+        description: [lead.mobile, leadUrl].filter(Boolean).join(' | '),
+        dtstart,
+        dtend,
+        allDay: true,
+        dtstamp,
+        attendeeEmail: email,
+        attendeeName: name,
+      })
+      return sendEmail({
+        to: email,
+        subject: `Job dates set — ${lead.name} — ${displayStart}`,
+        html: `
+          <p>${updaterName} has set job dates for <strong>${lead.name}</strong>.</p>
+          <p><strong>Start:</strong> ${displayStart}</p>
+          ${displayEnd ? `<p><strong>End:</strong> ${displayEnd}</p>` : ''}
+          ${location ? `<p><strong>Address:</strong> ${location}</p>` : ''}
+          ${lead.mobile ? `<p><strong>Mobile:</strong> ${lead.mobile}</p>` : ''}
+          <p>
+            <a href="${calLink}" style="display:inline-block;background:#16a34a;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;font-weight:600;margin-right:8px;">📅 Add to Google Calendar</a>
+            <a href="${leadUrl}" style="display:inline-block;background:#f3f4f6;color:#374151;padding:10px 20px;border-radius:6px;text-decoration:none;font-weight:600;">View Lead →</a>
+          </p>
+        `,
+        attachments: [{ filename: 'job-dates.ics', content: ics }],
+      })
+    }))
   }
 
   return NextResponse.json({ ok: true, stageChanged: !!update.stage })
