@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Calendar, ExternalLink } from 'lucide-react'
+import { Calendar } from 'lucide-react'
 import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
 
@@ -17,51 +17,6 @@ interface Lead {
   site_visit_date: string | null
   job_date: string | null
   job_end_date: string | null
-}
-
-function toCalendarDate(iso: string) {
-  // Format: YYYYMMDDTHHmmss / YYYYMMDD
-  const d = new Date(iso)
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return (
-    `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}` +
-    `T${pad(d.getHours())}${pad(d.getMinutes())}00`
-  )
-}
-
-function fullAddress(lead: Lead) {
-  return [lead.address, lead.city, lead.postcode].filter(Boolean).join(', ')
-}
-
-function siteVisitCalendarUrl(lead: Lead, date: string) {
-  const start = toCalendarDate(date)
-  const end = toCalendarDate(new Date(new Date(date).getTime() + 60 * 60 * 1000).toISOString())
-  const params = new URLSearchParams({
-    action: 'TEMPLATE',
-    text: `${lead.name} – Site Visit`,
-    dates: `${start}/${end}`,
-    details: [lead.mobile, fullAddress(lead)].filter(Boolean).join(' | '),
-    location: fullAddress(lead),
-  })
-  return `https://calendar.google.com/calendar/render?${params}`
-}
-
-function jobCalendarUrl(lead: Lead, startDate: string, endDate: string) {
-  const pad = (n: number) => String(n).padStart(2, '0')
-  const fmt = (d: Date) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`
-  const start = fmt(new Date(startDate))
-  const end = fmt(new Date(endDate + 'T00:00:00'))
-  // Google Calendar end date for all-day events is exclusive, so add 1 day
-  const endExclusive = new Date(endDate + 'T00:00:00')
-  endExclusive.setDate(endExclusive.getDate() + 1)
-  const params = new URLSearchParams({
-    action: 'TEMPLATE',
-    text: `${lead.name} – Job`,
-    dates: `${start}/${fmt(endExclusive)}`,
-    details: [lead.mobile, fullAddress(lead)].filter(Boolean).join(' | '),
-    location: fullAddress(lead),
-  })
-  return `https://calendar.google.com/calendar/render?${params}`
 }
 
 export function LeadDates({ lead }: { lead: Lead }) {
@@ -98,7 +53,7 @@ export function LeadDates({ lead }: { lead: Lead }) {
       return
     }
 
-    toast.success(field === 'site_visit_date' && value ? 'Date saved — office notified' : 'Date saved')
+    toast.success(field === 'site_visit_date' && value ? 'Date saved — team notified' : 'Date saved')
     router.refresh()
     setSaving(null)
   }
@@ -119,7 +74,7 @@ export function LeadDates({ lead }: { lead: Lead }) {
             onChange={e => setSiteVisit(e.target.value)}
             className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30"
           />
-          <div className="flex gap-2 mt-2">
+          <div className="mt-2">
             <button
               onClick={() => save('site_visit_date', siteVisit)}
               disabled={saving === 'site'}
@@ -127,16 +82,6 @@ export function LeadDates({ lead }: { lead: Lead }) {
             >
               {saving === 'site' ? 'Saving…' : 'Save'}
             </button>
-            {siteVisit && (
-              <a
-                href={siteVisitCalendarUrl(lead, new Date(siteVisit).toISOString())}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1 text-xs px-3 py-1.5 border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50"
-              >
-                <ExternalLink className="w-3 h-3" /> Add to Google Calendar
-              </a>
-            )}
           </div>
         </div>
 
@@ -164,7 +109,7 @@ export function LeadDates({ lead }: { lead: Lead }) {
               />
             </div>
           </div>
-          <div className="flex gap-2 mt-2">
+          <div className="mt-2">
             <button
               onClick={() => save('job_date', jobDate)}
               disabled={saving === 'job'}
@@ -172,16 +117,6 @@ export function LeadDates({ lead }: { lead: Lead }) {
             >
               {saving === 'job' ? 'Saving…' : 'Save'}
             </button>
-            {jobDate && jobEndDate && (
-              <a
-                href={jobCalendarUrl(lead, jobDate, jobEndDate)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1 text-xs px-3 py-1.5 border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50"
-              >
-                <ExternalLink className="w-3 h-3" /> Add to Google Calendar
-              </a>
-            )}
           </div>
         </div>
       </div>
