@@ -49,16 +49,12 @@ function claddingDescription(a: Partial<SiteAssessment>): string {
 // ─── Door description ─────────────────────────────────────────────────────────
 
 const DOOR_DESC_TEMPLATES: Record<string, (colour: string) => string> = {
-  upvc_sliding:    c => `uPVC sliding doors, ${c} finish, with high-security multi-point locking and thermally efficient glazing`,
-  alu_french:      c => `2.0m aluminium French doors, ${c} finish, with slimline frames, high-security multi-point locking, and thermally efficient glazing`,
-  alu_sliding_2m:  c => `2.0m aluminium sliding doors, ${c} finish, with slimline frames, high-security multi-point locking, and thermally efficient glazing`,
-  alu_sliding_26:  c => `2.6m aluminium sliding doors, ${c} finish, with slimline frames, high-security multi-point locking, and thermally efficient glazing`,
-  alu_bifold_36:   c => `Aluminium bifold doors (up to 3.6m), ${c} finish, with slimline frames, high-security multi-point locking, and thermally efficient glazing`,
-  alu_bifold_4m:   c => `4.0m aluminium bifold doors, ${c} finish, with slimline frames, high-security multi-point locking, and thermally efficient glazing`,
-  alu_bifold_5m:   c => `5.0m aluminium bifold doors, ${c} finish, with slimline frames, high-security multi-point locking, and thermally efficient glazing`,
-  alu_crittal_3m:  c => `3.0m aluminium Crittall-style doors, ${c} finish, with slimline frames, high-security multi-point locking, and thermally efficient glazing`,
-  alu_crittal_4m:  c => `4.0m aluminium Crittall-style doors, ${c} finish, with slimline frames, high-security multi-point locking, and thermally efficient glazing`,
-  alu_crittal_5m:  c => `5.0m aluminium Crittall-style doors, ${c} finish, with slimline frames, high-security multi-point locking, and thermally efficient glazing`,
+  alu_french:    c => `Aluminium French doors (1.5–2m), ${c} finish, with slimline frames, high-security multi-point locking, and thermally efficient glazing`,
+  sliding_2p_sm: c => `2-panel aluminium sliding doors (1.8–2.6m), ${c} finish, with slimline frames, high-security multi-point locking, and thermally efficient glazing`,
+  sliding_2p_lg: c => `2-panel aluminium sliding doors (2.7–3m), ${c} finish, with slimline frames, high-security multi-point locking, and thermally efficient glazing`,
+  sliding_4p:    c => `4-panel aluminium sliding doors (3.6–4m), ${c} finish, with slimline frames, high-security multi-point locking, and thermally efficient glazing`,
+  bifold_3p:     c => `3-panel aluminium bifold doors (2.4–3.6m), ${c} finish, with slimline frames, high-security multi-point locking, and thermally efficient glazing`,
+  bifold_5p:     c => `5-panel aluminium bifold doors (4.4–5m), ${c} finish, with slimline frames, high-security multi-point locking, and thermally efficient glazing`,
 }
 
 function doorDescription(d: DoorSpec): string {
@@ -72,21 +68,23 @@ function doorDescription(d: DoorSpec): string {
 // ─── Window description ───────────────────────────────────────────────────────
 
 const WINDOW_TYPE_NAMES: Record<string, string> = {
-  slot:       'slot window',
-  square:     'fixed window',
-  double:     'double fixed window',
-  bifold_win: 'bifold window',
-  full_height: 'full-height fixed window',
+  slot_sm:         'slot window (1m × 0.5m)',
+  slot_lg:         'slot window (1.7m × 0.5m)',
+  desk:            'desk window (1m × 0.9m)',
+  double:          'double window (1.2m × 0.9m)',
+  tall_sm:         'tall window (0.5m × 1m)',
+  tall_lg:         'tall window (0.6m × 1.6m)',
+  full_height:     'full-height fixed window (1m × 2.1m)',
+  full_height_top: 'full-height top-opening window (1m × 2.1m)',
 }
 
 function windowDescription(w: WindowSpec): string {
   const wm = (w.width_mm / 1000).toFixed(1)
   const hm = (w.height_mm / 1000).toFixed(2).replace(/\.?0+$/, '')
   const colour = (w.colour || 'anthracite grey').toLowerCase()
-  const typeName = (w.opening && w.type === 'square')
-    ? 'side hung casement window'
-    : (WINDOW_TYPE_NAMES[w.type] || w.type.replace(/_/g, ' '))
-  const suffix = w.type === 'full_height'
+  const typeName = WINDOW_TYPE_NAMES[w.type] || w.type.replace(/_/g, ' ')
+  const isFullHeight = w.type === 'full_height' || w.type === 'full_height_top'
+  const suffix = isFullHeight
     ? ', with slimline profile for maximum glass area and thermally efficient glazing'
     : ', with slimline frames, high-security locking, and thermally efficient glazing'
   const prefix = w.count > 1 ? `${w.count}x ` : ''

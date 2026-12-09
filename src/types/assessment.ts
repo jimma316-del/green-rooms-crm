@@ -4,8 +4,8 @@ export const PRICING = {
   SQM:  825,
   ROOF:    { flat: 0, dual_pitched: 200, dual_extended: 275, single_ext: 100 } as Record<string,number>,
   CLADDING:{ thermo_ayous: 245, cedar: 266, charred_spruce: 280, hardie: 255, millboard: 448, thermo_ash: 395 } as Record<string,number>,
-  DOORS:   { upvc_sliding: 1400, alu_french: 1900, alu_sliding_2m: 2300, alu_sliding_26: 2600, alu_bifold_36: 2300, alu_crittal_3m: 3225, alu_bifold_4m: 4000, alu_crittal_4m: 5175, alu_bifold_5m: 4660, alu_crittal_5m: 6085 } as Record<string,number>,
-  WINDOWS: { slot: 600, square: 750, double: 900, bifold_win: 1900, full_height: 860 } as Record<string,number>,
+  DOORS:   { alu_french: 2052, sliding_2p_sm: 2448, sliding_2p_lg: 3852, sliding_4p: 4200, bifold_3p: 2802, bifold_5p: 4350 } as Record<string,number>,
+  WINDOWS: { slot_sm: 678, slot_lg: 798, desk: 756, double: 912, tall_sm: 678, tall_lg: 990, full_height: 990, full_height_top: 1302 } as Record<string,number>,
   ELEC:    { ext_lights: 240, canopy_lights: 280, smart_switch: 75, cat6: 550, smart_socket: 145 } as Record<string,number>,
   CLIMATE: { none: 0, ac_2_5kw: 2190, ac_3_5kw: 2580, ac_5kw: 3070, wall_heater: 330 } as Record<string,number>,
 }
@@ -22,24 +22,23 @@ export const CLADDING_OPTIONS = [
 export const CLADDING_LABELS: Record<string,string> = Object.fromEntries(CLADDING_OPTIONS.map(o => [o.value, o.label]))
 
 export const DOOR_OPTIONS = [
-  { value: 'upvc_sliding',   label: 'uPVC Sliding',                    price: 1400 },
-  { value: 'alu_french',     label: 'Aluminium French Doors',          price: 1900 },
-  { value: 'alu_sliding_2m', label: 'Aluminium Sliding (2m)',          price: 2300 },
-  { value: 'alu_sliding_26', label: 'Aluminium Sliding (2.6m)',        price: 2600 },
-  { value: 'alu_bifold_36',  label: 'Aluminium Bifolds (2.4–3.6m)',    price: 2300 },
-  { value: 'alu_bifold_4m',  label: 'Aluminium Bifolds (4m)',          price: 4000 },
-  { value: 'alu_bifold_5m',  label: 'Aluminium Bifolds (5m)',          price: 4660 },
-  { value: 'alu_crittal_3m', label: 'Aluminium Crittall (3m)',         price: 3225 },
-  { value: 'alu_crittal_4m', label: 'Aluminium Crittall (4m)',         price: 5175 },
-  { value: 'alu_crittal_5m', label: 'Aluminium Crittall (5m)',         price: 6085 },
+  { value: 'alu_french',    label: 'Aluminium French (1.5–2m)',       price: 2052 },
+  { value: 'sliding_2p_sm', label: '2-panel sliding (1.8–2.6m)',      price: 2448 },
+  { value: 'sliding_2p_lg', label: '2-panel sliding (2.7–3m)',        price: 3852 },
+  { value: 'sliding_4p',    label: '4-panel sliding (3.6–4m)',        price: 4200 },
+  { value: 'bifold_3p',     label: '3-panel bifolds (2.4–3.6m)',      price: 2802 },
+  { value: 'bifold_5p',     label: '5-panel bifolds (4.4–5m)',        price: 4350 },
 ]
 
 export const WINDOW_OPTIONS = [
-  { value: 'slot',       label: 'Slot window (1m × 0.5m)',   price: 600  },
-  { value: 'square',     label: 'Square window (1m × 1m)',   price: 750  },
-  { value: 'double',     label: 'Double window (2m × 1m)',   price: 900  },
-  { value: 'bifold_win', label: 'Bifold window',             price: 1900 },
-  { value: 'full_height',label: 'Full-height window',        price: 860  },
+  { value: 'slot_sm',         label: 'Slot (1m × 0.5m)',             price: 678  },
+  { value: 'slot_lg',         label: 'Slot (1.7m × 0.5m)',           price: 798  },
+  { value: 'desk',            label: 'Desk (1m × 0.9m)',             price: 756  },
+  { value: 'double',          label: 'Double (1.2m × 0.9m)',         price: 912  },
+  { value: 'tall_sm',         label: 'Tall (0.5m × 1m)',             price: 678  },
+  { value: 'tall_lg',         label: 'Tall (0.6m × 1.6m)',           price: 990  },
+  { value: 'full_height',     label: 'Full-height fixed (1m × 2.1m)',price: 990  },
+  { value: 'full_height_top', label: 'Full-height top opening (1m × 2.1m)', price: 1302 },
 ]
 
 export const ROOF_OPTIONS = [
@@ -77,16 +76,12 @@ export interface DoorSpec {
 
 // Default opening width implied by each door key
 export const DOOR_DEFAULT_WIDTHS: Record<string, number> = {
-  upvc_sliding:    1800,
-  alu_french:      1800,
-  alu_sliding_2m:  2000,
-  alu_sliding_26:  2600,
-  alu_bifold_36:   3600,
-  alu_bifold_4m:   4000,
-  alu_bifold_5m:   5000,
-  alu_crittal_3m:  3000,
-  alu_crittal_4m:  4000,
-  alu_crittal_5m:  5000,
+  alu_french:    1800,
+  sliding_2p_sm: 2200,
+  sliding_2p_lg: 2850,
+  sliding_4p:    3800,
+  bifold_3p:     3000,
+  bifold_5p:     4700,
 }
 
 export interface WindowSpec {

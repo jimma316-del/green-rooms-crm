@@ -168,7 +168,7 @@ function draftFromCalculator(raw: Record<string, unknown>): Partial<Draft> {
   }
 }
 
-function newDoor(key = 'alu_bifold_36'): DoorSpec {
+function newDoor(key = 'bifold_3p'): DoorSpec {
   return { id: crypto.randomUUID(), key, colour: 'Anthracite Grey', position: 'front', width_mm: DOOR_DEFAULT_WIDTHS[key] ?? 2000, height_mm: 2050 }
 }
 
