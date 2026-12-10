@@ -345,26 +345,6 @@ function DimensionsTab({ draft, set }: { draft: Draft; set: (p: Partial<Draft>) 
       </div>
 
       {/* Notes — prominent card */}
-      <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 space-y-4">
-        <h3 className="text-sm font-semibold text-blue-800 flex items-center gap-2">
-          <span className="w-5 h-5 rounded-full bg-blue-200 flex items-center justify-center text-blue-700 text-xs font-bold">✎</span>
-          Site Notes
-        </h3>
-        <div>
-          <FieldLabel>Access (gates, paths, overhead cables, obstructions)</FieldLabel>
-          <textarea value={draft.access_notes ?? ''} rows={3}
-            onChange={e => set({ access_notes: e.target.value || null })}
-            placeholder="e.g. narrow side gate, low fence to lift over, 6ft headroom under pergola..."
-            className="w-full px-3 py-2.5 border border-blue-200 bg-white rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-400/30 focus:border-blue-400 resize-none" />
-        </div>
-        <div>
-          <FieldLabel>Landscaping requirements</FieldLabel>
-          <textarea value={draft.landscaping_notes ?? ''} rows={3}
-            onChange={e => set({ landscaping_notes: e.target.value || null })}
-            placeholder="e.g. turf to clear, raised area, retaining wall, existing path to integrate..."
-            className="w-full px-3 py-2.5 border border-blue-200 bg-white rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-400/30 focus:border-blue-400 resize-none" />
-        </div>
-      </div>
     </div>
   )
 }
@@ -926,13 +906,34 @@ export function AssessmentForm({ leadId, initialData, calculatorData, estimatedP
       </div>
 
       {/* Persistent site notes — visible on every tab */}
-      <div className="border-t border-gray-100 px-6 py-3 bg-gray-50">
-        <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Site Notes</label>
-        <textarea
-          value={draft.site_notes ?? ''} rows={2}
-          onChange={e => set({ site_notes: e.target.value || null })}
-          placeholder="Neighbour issues, trees, utilities, anything else relevant to the build..."
-          className="w-full px-3 py-2 border border-gray-200 bg-white rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/20 focus:border-[var(--primary)] resize-none" />
+      <div className="border-t border-blue-100 px-6 py-4 bg-blue-50">
+        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 space-y-3">
+          <h3 className="text-sm font-semibold text-blue-800 flex items-center gap-2">
+            <span className="w-5 h-5 rounded-full bg-blue-200 flex items-center justify-center text-blue-700 text-xs font-bold">✎</span>
+            Site Notes
+          </h3>
+          <div>
+            <FieldLabel>Access (gates, paths, overhead cables, obstructions)</FieldLabel>
+            <textarea value={draft.access_notes ?? ''} rows={2}
+              onChange={e => set({ access_notes: e.target.value || null })}
+              placeholder="e.g. narrow side gate, low fence to lift over, 6ft headroom under pergola..."
+              className="w-full px-3 py-2 border border-blue-200 bg-white rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-400/30 focus:border-blue-400 resize-none" />
+          </div>
+          <div>
+            <FieldLabel>Landscaping requirements</FieldLabel>
+            <textarea value={draft.landscaping_notes ?? ''} rows={2}
+              onChange={e => set({ landscaping_notes: e.target.value || null })}
+              placeholder="e.g. turf to clear, raised area, retaining wall, existing path to integrate..."
+              className="w-full px-3 py-2 border border-blue-200 bg-white rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-400/30 focus:border-blue-400 resize-none" />
+          </div>
+          <div>
+            <FieldLabel>Additional notes</FieldLabel>
+            <textarea value={draft.site_notes ?? ''} rows={2}
+              onChange={e => set({ site_notes: e.target.value || null })}
+              placeholder="Neighbour issues, trees, utilities, anything else..."
+              className="w-full px-3 py-2 border border-blue-200 bg-white rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-400/30 focus:border-blue-400 resize-none" />
+          </div>
+        </div>
       </div>
 
       {/* Save bar */}
