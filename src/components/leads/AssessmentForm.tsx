@@ -79,6 +79,14 @@ function Select({ value, onChange, children }: {
 
 type Draft = Omit<SiteAssessment, 'id' | 'lead_id' | 'created_by' | 'created_at' | 'updated_at'>
 
+const LEGACY_WINDOW_KEYS: Record<string, string> = {
+  slot: 'slot_sm', square: 'desk', portrait: 'double', tall: 'tall_lg',
+}
+
+function migrateWindows(windows: WindowSpec[]): WindowSpec[] {
+  return windows.map(w => LEGACY_WINDOW_KEYS[w.type] ? { ...w, type: LEGACY_WINDOW_KEYS[w.type] } : w)
+}
+
 function defaultDraft(data?: Partial<SiteAssessment>): Draft {
   return {
     width_m: data?.width_m ?? 4,
@@ -109,7 +117,7 @@ function defaultDraft(data?: Partial<SiteAssessment>): Draft {
     secondary_cladding: data?.secondary_cladding ?? null,
     secondary_cladding_location: data?.secondary_cladding_location ?? null,
     doors: data?.doors ?? [],
-    windows: data?.windows ?? [],
+    windows: migrateWindows(data?.windows ?? []),
     has_consumer_unit: data?.has_consumer_unit ?? true,
     has_existing_swa: data?.has_existing_swa ?? false,
     cable_run_m: data?.cable_run_m ?? null,
@@ -173,7 +181,7 @@ function newDoor(key = 'bifold_3p'): DoorSpec {
 }
 
 function newWindow(): WindowSpec {
-  return { id: crypto.randomUUID(), type: 'square', width_mm: 1000, height_mm: 1000, position: 'left', count: 1, opening: false, glazing: 'double', colour: 'Anthracite Grey' }
+  return { id: crypto.randomUUID(), type: 'slot_sm', width_mm: 1000, height_mm: 500, position: 'left', count: 1, opening: false, glazing: 'double', colour: 'Anthracite Grey' }
 }
 
 // ─── Page 1: Dimensions & Structure ─────────────────────────────────────────
