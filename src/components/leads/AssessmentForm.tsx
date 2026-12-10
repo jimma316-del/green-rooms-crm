@@ -903,35 +903,33 @@ export function AssessmentForm({ leadId, initialData, calculatorData, estimatedP
             </div>
           </div>
         )}
-      </div>
 
-      {/* Persistent site notes — visible on every tab */}
-      <div className="border-t border-blue-100 px-6 py-4 bg-blue-50">
-        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 space-y-3">
+        {/* Site notes — scroll down to find on any tab */}
+        <div className="mt-8 bg-blue-50 border border-blue-200 rounded-xl p-4 space-y-3">
           <h3 className="text-sm font-semibold text-blue-800 flex items-center gap-2">
             <span className="w-5 h-5 rounded-full bg-blue-200 flex items-center justify-center text-blue-700 text-xs font-bold">✎</span>
             Site Notes
           </h3>
           <div>
             <FieldLabel>Access (gates, paths, overhead cables, obstructions)</FieldLabel>
-            <textarea value={draft.access_notes ?? ''} rows={2}
+            <textarea value={draft.access_notes ?? ''} rows={3}
               onChange={e => set({ access_notes: e.target.value || null })}
               placeholder="e.g. narrow side gate, low fence to lift over, 6ft headroom under pergola..."
-              className="w-full px-3 py-2 border border-blue-200 bg-white rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-400/30 focus:border-blue-400 resize-none" />
+              className="w-full px-3 py-2.5 border border-blue-200 bg-white rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-400/30 focus:border-blue-400 resize-none" />
           </div>
           <div>
             <FieldLabel>Landscaping requirements</FieldLabel>
-            <textarea value={draft.landscaping_notes ?? ''} rows={2}
+            <textarea value={draft.landscaping_notes ?? ''} rows={3}
               onChange={e => set({ landscaping_notes: e.target.value || null })}
               placeholder="e.g. turf to clear, raised area, retaining wall, existing path to integrate..."
-              className="w-full px-3 py-2 border border-blue-200 bg-white rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-400/30 focus:border-blue-400 resize-none" />
+              className="w-full px-3 py-2.5 border border-blue-200 bg-white rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-400/30 focus:border-blue-400 resize-none" />
           </div>
           <div>
             <FieldLabel>Additional notes</FieldLabel>
-            <textarea value={draft.site_notes ?? ''} rows={2}
+            <textarea value={draft.site_notes ?? ''} rows={3}
               onChange={e => set({ site_notes: e.target.value || null })}
               placeholder="Neighbour issues, trees, utilities, anything else..."
-              className="w-full px-3 py-2 border border-blue-200 bg-white rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-400/30 focus:border-blue-400 resize-none" />
+              className="w-full px-3 py-2.5 border border-blue-200 bg-white rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-400/30 focus:border-blue-400 resize-none" />
           </div>
         </div>
       </div>
