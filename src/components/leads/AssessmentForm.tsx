@@ -364,13 +364,6 @@ function DimensionsTab({ draft, set }: { draft: Draft; set: (p: Partial<Draft>) 
             placeholder="e.g. turf to clear, raised area, retaining wall, existing path to integrate..."
             className="w-full px-3 py-2.5 border border-blue-200 bg-white rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-400/30 focus:border-blue-400 resize-none" />
         </div>
-        <div>
-          <FieldLabel>Additional notes</FieldLabel>
-          <textarea value={draft.site_notes ?? ''} rows={4}
-            onChange={e => set({ site_notes: e.target.value || null })}
-            placeholder="Neighbour issues, trees, utilities, anything else..."
-            className="w-full px-3 py-2.5 border border-blue-200 bg-white rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-400/30 focus:border-blue-400 resize-none" />
-        </div>
       </div>
     </div>
   )
@@ -930,6 +923,16 @@ export function AssessmentForm({ leadId, initialData, calculatorData, estimatedP
             </div>
           </div>
         )}
+      </div>
+
+      {/* Persistent site notes — visible on every tab */}
+      <div className="border-t border-gray-100 px-6 py-3 bg-gray-50">
+        <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Site Notes</label>
+        <textarea
+          value={draft.site_notes ?? ''} rows={2}
+          onChange={e => set({ site_notes: e.target.value || null })}
+          placeholder="Neighbour issues, trees, utilities, anything else relevant to the build..."
+          className="w-full px-3 py-2 border border-gray-200 bg-white rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/20 focus:border-[var(--primary)] resize-none" />
       </div>
 
       {/* Save bar */}
