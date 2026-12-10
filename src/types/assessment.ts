@@ -6,7 +6,7 @@ export const PRICING = {
   CLADDING:{ thermo_ayous: 245, cedar: 266, charred_spruce: 280, hardie: 255, millboard: 448, thermo_ash: 395 } as Record<string,number>,
   DOORS:   { alu_french: 2052, sliding_2p_sm: 2448, sliding_2p_lg: 3852, sliding_4p: 4200, bifold_3p: 2802, bifold_5p: 4350 } as Record<string,number>,
   WINDOWS: { slot_sm: 678, slot_lg: 798, desk: 756, double: 912, tall_sm: 678, tall_lg: 990, full_height: 990, full_height_top: 1302 } as Record<string,number>,
-  ELEC:    { ext_lights: 240, canopy_lights: 280, smart_switch: 75, cat6: 550, smart_socket: 145 } as Record<string,number>,
+  ELEC:    { ext_lights: 240, canopy_lights: 280, smart_switch: 75, cat6: 595, smart_socket: 145 } as Record<string,number>,
   CLIMATE: { none: 0, ac_2_5kw: 2190, ac_3_5kw: 2580, ac_5kw: 3070, wall_heater: 330 } as Record<string,number>,
 }
 
@@ -52,7 +52,7 @@ export const ELEC_OPTIONS = [
   { value: 'ext_lights',    label: 'External up & down lights',  price: 240 },
   { value: 'canopy_lights', label: 'Canopy downlights',          price: 280 },
   { value: 'smart_switch',  label: 'LCD smart light switch',     price: 75  },
-  { value: 'cat6',          label: 'WiFi via Cat6a cable',       price: 550 },
+  { value: 'cat6',          label: 'WiFi via Cat6a cable',       price: 595 },
   { value: 'smart_socket',  label: 'External smart socket',      price: 145 },
 ]
 
