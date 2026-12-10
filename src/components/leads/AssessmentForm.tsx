@@ -894,7 +894,7 @@ export function AssessmentForm({ leadId, initialData, calculatorData, estimatedP
           <div className="text-lg font-bold text-[var(--primary)] leading-none">
             ~{poundK(estimate)}
           </div>
-          <div className="text-xs text-gray-400 leading-none mt-0.5">ex VAT</div>
+          <div className="text-xs text-gray-400 leading-none mt-0.5">inc VAT</div>
         </div>
       </div>
 
