@@ -7,7 +7,7 @@ const WA_LINK = 'https://wa.me/441932640242?text=Hi%2C%20I%27d%20like%20to%20dis
 
 const MESSAGE_CLOSE = (firstName: string) => `Hi ${firstName}, thanks for visiting our website and requesting a quote from The Green Rooms!
 
-Would you like me to arrange a site visit with James? He can talk through your project in more detail, have a look at the space, and answer any questions you may have.
+Would you like me to arrange a site visit with Luke? He can talk through your project in more detail, have a look at the space, and answer any questions you may have.
 
 WhatsApp us here: ${WA_LINK}
 
@@ -18,9 +18,9 @@ www.thegreenrooms.com`
 
 const MESSAGE_FAR = (firstName: string) => `Hi ${firstName}, thanks for visiting our website and requesting a quote from The Green Rooms!
 
-Would you like to come to our showroom to meet James, talk through your project in more detail, and have a look at cladding samples, finishes, and different options in person?
+Would you like to come to our showroom to meet Luke, talk through your project in more detail, and have a look at cladding samples, finishes, and different options in person?
 
-Alternatively, if you're happy with the estimate and ready to move things forward, James would be happy to pop out for a site visit.
+Alternatively, if you're happy with the estimate and ready to move things forward, Luke would be happy to pop out for a site visit.
 
 WhatsApp us here: ${WA_LINK}
 
