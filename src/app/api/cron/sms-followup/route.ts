@@ -19,7 +19,7 @@ www.thegreenrooms.com`
 
 const MESSAGE_FAR = (firstName: string) => `Hi ${firstName}, thanks for visiting our website and requesting a quote from The Green Rooms!
 
-Would you like to come to our showroom to meet Luke, talk through your project in more detail, and have a look at cladding samples, finishes, and different options in person?
+Would you like to come to our showroom to meet James, talk through your project in more detail, and have a look at cladding samples, finishes, and different options in person?
 
 Alternatively, if you're happy with the estimate and ready to move things forward, Luke would be happy to pop out for a site visit.
 
