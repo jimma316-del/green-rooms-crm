@@ -935,7 +935,7 @@ export function AssessmentForm({ leadId, initialData, calculatorData, estimatedP
       </div>
 
       {/* Save bar */}
-      <div className="border-t border-gray-200 px-6 py-4 flex items-center gap-3 bg-white">
+      <div className="border-t border-gray-200 px-6 pt-4 pb-20 md:pb-4 flex items-center gap-3 bg-white">
         {lastSaved && (
           <span className="text-xs text-gray-400 mr-auto">
             Last saved {lastSaved.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}

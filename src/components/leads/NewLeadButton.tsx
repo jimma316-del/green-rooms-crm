@@ -1,12 +1,16 @@
 'use client'
 
 import { useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { Plus } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { NewLeadForm } from './NewLeadForm'
 
 export function NewLeadButton() {
   const [open, setOpen] = useState(false)
+  const pathname = usePathname()
+
+  if (pathname?.includes('/assessment')) return null
 
   return (
     <>
