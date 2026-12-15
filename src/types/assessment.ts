@@ -8,6 +8,7 @@ export const PRICING = {
   WINDOWS: { slot_sm: 678, slot_lg: 798, desk: 756, double: 912, tall_sm: 678, tall_lg: 990, full_height: 990, full_height_top: 1302 } as Record<string,number>,
   ELEC:    { ext_lights: 240, canopy_lights: 280, smart_switch: 75, cat6: 595, smart_socket: 145 } as Record<string,number>,
   CLIMATE: { none: 0, ac_2_5kw: 2190, ac_3_5kw: 2580, ac_5kw: 3070, wall_heater: 330 } as Record<string,number>,
+  EXTRAS:  { portaloo: 264, integral_blinds: 360, solar_glass: 114 },
 }
 
 export const CLADDING_OPTIONS = [
@@ -159,6 +160,11 @@ export interface SiteAssessment {
   site_notes: string | null
   photo_urls: string[]
   sketch_data: string | null  // base64 PNG floor plan sketch
+
+  // Extras
+  has_portaloo: boolean
+  integral_blinds_count: number  // number of glass units
+  solar_glass_count: number      // number of glass units
 }
 
 // ─── Price estimate ──────────────────────────────────────────────────────────
@@ -194,8 +200,11 @@ export function estimatePrice(a: Partial<SiteAssessment>): number {
   const windows   = (a.windows ?? []).reduce((s, win) => s + (PRICING.WINDOWS[win.type] ?? 0) * win.count, 0)
   const elec      = (a.electricals ?? []).reduce((s, e) => s + (PRICING.ELEC[e] ?? 0), 0)
   const climate   = PRICING.CLIMATE[a.climate ?? 'none'] ?? 0
+  const portaloo  = a.has_portaloo ? PRICING.EXTRAS.portaloo : 0
+  const blinds    = (a.integral_blinds_count ?? 0) * PRICING.EXTRAS.integral_blinds
+  const solar     = (a.solar_glass_count ?? 0) * PRICING.EXTRAS.solar_glass
 
-  return Math.round(structure + roof + cladding + canopy + sideCanopy + storage + glassCorner + skylight + decking + doors + windows + elec + climate)
+  return Math.round(structure + roof + cladding + canopy + sideCanopy + storage + glassCorner + skylight + decking + doors + windows + elec + climate + portaloo + blinds + solar)
 }
 
 export function poundStr(pence: number) {

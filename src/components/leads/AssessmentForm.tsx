@@ -132,6 +132,9 @@ function defaultDraft(data?: Partial<SiteAssessment>): Draft {
     site_notes: data?.site_notes ?? null,
     photo_urls: data?.photo_urls ?? [],
     sketch_data: data?.sketch_data ?? null,
+    has_portaloo: data?.has_portaloo ?? false,
+    integral_blinds_count: data?.integral_blinds_count ?? 0,
+    solar_glass_count: data?.solar_glass_count ?? 0,
   }
 }
 
@@ -341,6 +344,10 @@ function DimensionsTab({ draft, set }: { draft: Draft; set: (p: Partial<Draft>) 
               <option value="screws_and_pedestals">Screws and concrete pedestals</option>
             </Select>
           </div>
+          <Toggle
+            checked={draft.has_portaloo}
+            onChange={v => set({ has_portaloo: v })}
+            label="Portaloo for duration of build +£264" />
         </div>
       </div>
 
@@ -666,6 +673,39 @@ function DoorsWindowsTab({ draft, set }: { draft: Draft; set: (p: Partial<Draft>
           className="mt-3 flex items-center gap-2 px-4 py-2.5 rounded-lg border-2 border-dashed border-[var(--primary)] text-[var(--primary)] text-sm font-medium hover:bg-green-50 transition-colors w-full justify-center">
           <Plus size={16} /> Add window
         </button>
+      </div>
+
+      {/* Glazing upgrades */}
+      <div>
+        <SectionHead title="Glazing Upgrades" />
+        <div className="space-y-4">
+          <div>
+            <FieldLabel>Integral magnetic blinds — £360 per unit</FieldLabel>
+            <div className="flex items-center gap-3">
+              <NumStepper value={draft.integral_blinds_count} min={0} max={20}
+                onChange={v => set({ integral_blinds_count: v })} />
+              {draft.integral_blinds_count > 0 && (
+                <span className="text-sm font-medium text-[var(--primary)]">
+                  £{(draft.integral_blinds_count * 360).toLocaleString()}
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-gray-400 mt-1">Sealed inside the glazing unit — no cords, no dust, operated by external magnet</p>
+          </div>
+          <div>
+            <FieldLabel>Solar reflective glass — £114 per unit</FieldLabel>
+            <div className="flex items-center gap-3">
+              <NumStepper value={draft.solar_glass_count} min={0} max={20}
+                onChange={v => set({ solar_glass_count: v })} />
+              {draft.solar_glass_count > 0 && (
+                <span className="text-sm font-medium text-[var(--primary)]">
+                  £{(draft.solar_glass_count * 114).toLocaleString()}
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-gray-400 mt-1">Reduces heat gain in summer — recommended for south or west-facing glazing</p>
+          </div>
+        </div>
       </div>
     </div>
   )
