@@ -27,6 +27,7 @@ type LeadsRow = {
   distance_miles: number | null
   signed_off_at: string | null
   snagging_signed_off_at: string | null
+  snagging_date: string | null
   sign_off_satisfied: boolean | null
   sign_off_details: string | null
   sign_off_comments: string | null
@@ -49,6 +50,7 @@ type LeadsInsert = {
   distance_miles?: number | null
   signed_off_at?: string | null
   snagging_signed_off_at?: string | null
+  snagging_date?: string | null
   sign_off_satisfied?: boolean | null
   sign_off_details?: string | null
   sign_off_comments?: string | null

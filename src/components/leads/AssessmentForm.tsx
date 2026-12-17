@@ -189,11 +189,28 @@ function newWindow(): WindowSpec {
 
 // ─── Page 1: Dimensions & Structure ─────────────────────────────────────────
 
-function DimensionsTab({ draft, set }: { draft: Draft; set: (p: Partial<Draft>) => void }) {
+function DimensionsTab({ draft, set, leadSource, onLeadSourceChange }: { draft: Draft; set: (p: Partial<Draft>) => void; leadSource: string; onLeadSourceChange: (v: string) => void }) {
   const sqm = draft.width_m && draft.depth_m ? (draft.width_m * draft.depth_m).toFixed(1) : '—'
 
   return (
     <div className="space-y-8">
+      {/* How did you hear of us */}
+      <div>
+        <SectionHead title="How did you hear of us?" />
+        <select
+          value={leadSource}
+          onChange={e => onLeadSourceChange(e.target.value)}
+          className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)]"
+        >
+          <option value="">Not specified</option>
+          <option value="referral">Referral</option>
+          <option value="google">Google search</option>
+          <option value="instagram">Instagram</option>
+          <option value="facebook">Facebook</option>
+          <option value="showroom">Showroom</option>
+        </select>
+      </div>
+
       {/* Dimensions */}
       <div>
         <SectionHead title="Dimensions" />
@@ -819,11 +836,22 @@ interface Props {
   calculatorData?: Record<string, unknown> | null
   estimatedPrice?: number | null
   quoteId?: string
+  initialLeadSource?: string | null
 }
 
-export function AssessmentForm({ leadId, initialData, calculatorData, estimatedPrice, quoteId }: Props) {
+const LEAD_SOURCE_OPTIONS = [
+  { value: '', label: 'Not specified' },
+  { value: 'referral', label: 'Referral' },
+  { value: 'google', label: 'Google search' },
+  { value: 'instagram', label: 'Instagram' },
+  { value: 'facebook', label: 'Facebook' },
+  { value: 'showroom', label: 'Showroom' },
+]
+
+export function AssessmentForm({ leadId, initialData, calculatorData, estimatedPrice, quoteId, initialLeadSource }: Props) {
   const router = useRouter()
   const [tab, setTab] = useState(0)
+  const [leadSource, setLeadSource] = useState(initialLeadSource ?? '')
   const [draft, setDraft] = useState<Draft>(() => {
     const base = defaultDraft(initialData)
     // If no existing assessment and calculator data available, auto-fill from customer's quote
@@ -838,6 +866,15 @@ export function AssessmentForm({ leadId, initialData, calculatorData, estimatedP
 
   const estimate = estimatePrice(draft)
   const set = (patch: Partial<Draft>) => setDraft(d => ({ ...d, ...patch }))
+
+  async function saveLeadSource(value: string) {
+    setLeadSource(value)
+    await fetch(`/api/leads/${leadId}/source`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lead_source: value || null }),
+    })
+  }
 
   async function handleSave() {
     setSaving(true)
@@ -927,7 +964,7 @@ export function AssessmentForm({ leadId, initialData, calculatorData, estimatedP
             estimatedPrice={estimatedPrice ?? null}
           />
         )}
-        {tab === 0 && <DimensionsTab draft={draft} set={set} />}
+        {tab === 0 && <DimensionsTab draft={draft} set={set} leadSource={leadSource} onLeadSourceChange={saveLeadSource} />}
         {tab === 1 && <CladdingTab draft={draft} set={set} />}
         {tab === 2 && <DoorsWindowsTab draft={draft} set={set} />}
         {tab === 3 && <ElectricsTab draft={draft} set={set} />}

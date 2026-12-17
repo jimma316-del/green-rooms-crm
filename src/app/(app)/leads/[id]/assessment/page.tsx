@@ -17,7 +17,7 @@ export default async function AssessmentPage({ params }: Props) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [{ data: lead }, { data: assessment }] = await Promise.all([
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (admin as any).from('leads').select('id, name, calculator_data, budget_max').eq('id', id).single(),
+    (admin as any).from('leads').select('id, name, calculator_data, budget_max, lead_source').eq('id', id).single(),
     admin.from('site_assessments').select('*').eq('lead_id', id).single(),
   ])
 
@@ -48,6 +48,7 @@ export default async function AssessmentPage({ params }: Props) {
         initialData={assessment ? (assessment as unknown as SiteAssessment) : undefined}
         calculatorData={calcData}
         estimatedPrice={estimatedPrice}
+        initialLeadSource={typedLead.lead_source ?? null}
       />
     </div>
   )

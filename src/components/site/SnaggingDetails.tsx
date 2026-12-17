@@ -19,6 +19,7 @@ interface Props {
   address: string
   existingPhotos: string[]
   task: SnaggingTask | null
+  initialSnaggingDate?: string | null
 }
 
 function isVideo(url: string) {
@@ -41,7 +42,7 @@ function Lightbox({ url, onClose }: { url: string; onClose: () => void }) {
   )
 }
 
-export function SnaggingDetails({ leadId, name, address, existingPhotos, task }: Props) {
+export function SnaggingDetails({ leadId, name, address, existingPhotos, task, initialSnaggingDate }: Props) {
   const [photos, setPhotos] = useState<string[]>(existingPhotos)
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
@@ -50,8 +51,10 @@ export function SnaggingDetails({ leadId, name, address, existingPhotos, task }:
   const [taskNotes, setTaskNotes] = useState(task?.notes ?? '')
   const [taskId, setTaskId] = useState(task?.id ?? null)
   const [savingTask, setSavingTask] = useState(false)
-  const [snaggingDate, setSnaggingDate] = useState(task?.due_date?.slice(0, 10) ?? '')
+  const [snaggingDate, setSnaggingDate] = useState(initialSnaggingDate ?? task?.due_date?.slice(0, 10) ?? '')
   const [savingDate, setSavingDate] = useState(false)
+  const [dateSaved, setDateSaved] = useState(false)
+  const [dateError, setDateError] = useState<string | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const router = useRouter()
@@ -77,11 +80,24 @@ export function SnaggingDetails({ leadId, name, address, existingPhotos, task }:
 
   async function saveSnaggingDate(date: string) {
     setSavingDate(true)
-    await fetch(`/api/leads/${leadId}/snagging-task`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ taskId, due_date: date || null }),
-    })
+    setDateSaved(false)
+    setDateError(null)
+    try {
+      const res = await fetch(`/api/leads/${leadId}/snagging-date`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ snagging_date: date || null }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setDateError(data.error ?? 'Save failed')
+      } else {
+        setDateSaved(true)
+        setTimeout(() => setDateSaved(false), 3000)
+      }
+    } catch {
+      setDateError('Network error')
+    }
     setSavingDate(false)
   }
 
@@ -158,6 +174,8 @@ export function SnaggingDetails({ leadId, name, address, existingPhotos, task }:
               <Calendar className="w-4 h-4 text-orange-500" />
               <p className="text-sm font-semibold text-gray-800">Snagging date</p>
               {savingDate && <span className="text-xs text-gray-400 ml-auto">Saving…</span>}
+              {dateSaved && <span className="text-xs text-green-600 ml-auto">Saved ✓</span>}
+              {dateError && <span className="text-xs text-red-600 ml-auto">{dateError}</span>}
             </div>
             <input
               type="date"

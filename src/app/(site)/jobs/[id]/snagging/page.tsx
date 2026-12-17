@@ -22,7 +22,7 @@ export default async function SnaggingPage({ params }: Props) {
   ] = await Promise.all([
     supabase
       .from('leads')
-      .select('id, name, address, postcode, snagging_signed_off_at')
+      .select('id, name, address, postcode, snagging_signed_off_at, snagging_date')
       .eq('id', id)
       .single(),
     admin
@@ -84,6 +84,7 @@ export default async function SnaggingPage({ params }: Props) {
       address={[lead.address, lead.postcode].filter(Boolean).join(', ')}
       existingPhotos={existingPhotos}
       task={snaggingTask}
+      initialSnaggingDate={(lead as { snagging_date?: string | null }).snagging_date ?? null}
     />
   )
 }
