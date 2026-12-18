@@ -15,7 +15,7 @@ export const CLADDING_OPTIONS = [
   { value: 'thermo_ayous',   label: 'Thermo Ayous',                  rate: 245 },
   { value: 'cedar',          label: 'Western Red Cedar',              rate: 266 },
   { value: 'charred_spruce', label: 'Charred Spruce (Shou Sugi Ban)', rate: 280 },
-  { value: 'hardie',         label: 'Hardie Plank',                   rate: 255 },
+  { value: 'hardie',         label: 'Cedral',                   rate: 255 },
   { value: 'millboard',      label: 'Millboard / Composite',          rate: 448 },
   { value: 'thermo_ash',     label: 'Thermo Ash',                     rate: 395 },
 ]

@@ -18,7 +18,7 @@ const CLADDING_FULL_NAMES: Record<string, string> = {
   thermo_ayous:   'Thermally Modified Ayous Timber',
   cedar:          'Western Red Cedar Timber',
   charred_spruce: 'Charred Spruce (Shou Sugi Ban)',
-  hardie:         'Hardie Plank Fibre Cement Board',
+  hardie:         'Cedral Fibre Cement Board',
   millboard:      'Millboard Composite',
   thermo_ash:     'Thermo Ash Timber',
 }
